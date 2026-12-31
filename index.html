@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6d4aff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Class">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>My Class</title>
+<meta name="claude:search" content="My Class: LKG से 10वीं तक का गणित, हिंदी और English में। रंगीन बच्चों वाला ऐप जिसमें कक्षा चुनो, अध्याय देखो, सवाल हल करो (कदम-दर-कदम, क्रॉसिंग, जाँच), कैलकुलेटर, नोट बुक, खोज और पहाड़े हैं।">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&display=swap">
+<style>
+:root{
+  /* layout: ऊपर रंगीन बैनर, बीच में कक्षा/अध्याय के रंगीन कार्ड, नीचे पाँच टैब */
+  --bg:#fff8ee; --card:#ffffff; --ink:#2a2350; --muted:#6f6894; --line:#eadfcb;
+  --p:#6d4aff; --pink:#ff5fa2; --orange:#ff9f1c; --green:#19b6a4; --blue:#3a86ff; --yellow:#ffd23f;
+  --soft:#f1ecff; --okbg:#dcf7ee; --ok:#0b7a63; --warnbg:#fff1cf; --warn:#8a5a00; --inp:#ffffff;
+  --font:"Baloo 2","Noto Sans Devanagari","FreeSans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#17142a; --card:#221e3d; --ink:#f1ecff; --muted:#b2a9d8; --line:#3a3560;
+  --soft:#2c2750; --okbg:#143c36; --ok:#6fe6c9; --warnbg:#3d3213; --warn:#ffd57a; --inp:#2c2750; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17142a; --card:#221e3d; --ink:#f1ecff; --muted:#b2a9d8; --line:#3a3560;
+  --soft:#2c2750; --okbg:#143c36; --ok:#6fe6c9; --warnbg:#3d3213; --warn:#ffd57a; --inp:#2c2750; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--p)}
+h1,h2,h3{margin:0;font-weight:800}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+textarea,input{font:inherit;color:var(--ink)}
+.sel,.sel *{-webkit-user-select:text;user-select:text}
+#app{overflow-x:clip;max-width:700px;margin:0 auto;min-height:100svh;padding-bottom:96px}
+.banner{margin:12px 0 14px;border-radius:24px;padding:16px 16px 14px;color:#fff;background:linear-gradient(135deg,#6d4aff 0%,#ff5fa2 62%,#ff9f1c 100%);position:relative;overflow:hidden}
+.banner::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(255,210,63,.55)}
+.bhead{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.bhead img{width:54px;height:54px;border-radius:14px;flex:none}
+.bhead h1{font-size:30px;line-height:1.1}.bhead small{display:block;font-weight:600;opacity:.95;font-size:14px}
+.lang{margin-left:auto;display:flex;background:rgba(255,255,255,.25);border-radius:14px;padding:3px}
+.lang button{border:0;background:transparent;color:#fff;padding:5px 11px;border-radius:11px;font-weight:700;font-size:14px}
+.lang button.on{background:#fff;color:var(--p)}
+.today{position:relative;z-index:1;margin-top:10px;background:rgba(255,255,255,.22);border-radius:14px;padding:7px 12px;font-weight:700;font-size:15px}
+.top{display:flex;align-items:center;gap:10px;padding:10px 0 8px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:20}
+.top h2{font-size:25px;flex:1;min-width:0;color:var(--p)}
+.back{border:0;background:var(--soft);color:var(--p);border-radius:14px;padding:6px 14px;font-weight:700}
+.sec{font-size:17px;font-weight:700;color:var(--muted);margin:14px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cls{border:0;border-radius:20px;padding:14px 4px 12px;color:#fff;text-align:center;font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .12s}
+.cls:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.cls b{display:block;font-size:30px;line-height:1.1}.cls small{display:block;font-size:13px;font-weight:600;opacity:.95}
+.sub{border:0;border-radius:20px;padding:16px 8px;color:#fff;text-align:center;font-weight:800;font-size:19px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.sub small{display:block;font-size:13px;font-weight:600;opacity:.95}
+.sub.off{background:var(--soft)!important;color:var(--muted);box-shadow:none}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chap{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:38px;height:38px;border-radius:12px;color:#fff;font-weight:800;display:grid;place-items:center;font-size:18px}
+.chap .t{flex:1;min-width:0}.chap b{font-size:18px;line-height:1.25;display:block}.chap small{color:var(--muted);font-size:14px;display:block}
+.chap details{margin-top:4px;font-size:15px;color:var(--muted)}
+.mini{border:0;background:var(--soft);color:var(--p);border-radius:12px;padding:5px 12px;font-weight:700;font-size:14px;margin-top:6px}
+.note{background:var(--warnbg);color:var(--warn);border-radius:14px;padding:8px 12px;font-size:15px;margin:8px 0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 14px;margin-bottom:12px}
+.lbl{font-size:15px;font-weight:700;color:var(--muted);margin:12px 0 4px}
+textarea.q{width:100%;min-height:110px;border:2px solid var(--line);background:var(--inp);border-radius:16px;padding:10px 12px;resize:vertical}
+input.in{width:100%;border:2px solid var(--line);background:var(--inp);border-radius:14px;padding:9px 12px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.keys button{min-width:44px;background:var(--soft);border:0;border-radius:12px;padding:5px 10px;font-size:20px;font-weight:800;color:var(--p)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{background:var(--p);color:#fff;border:0;border-radius:14px;padding:10px 16px;font-weight:700;font-size:16px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.btn.l{background:var(--soft);color:var(--p);box-shadow:none}.btn.on{background:var(--pink);color:#fff;box-shadow:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.chip{flex:none;background:var(--soft);border:0;border-radius:18px;padding:4px 14px;font-size:15px;font-weight:700;color:var(--p)}
+.chip.on{background:var(--p);color:#fff}
+.box{border-radius:14px;padding:9px 12px;margin:6px 0;font-size:17px}
+.box.ok{background:var(--okbg);color:var(--ok)}.box.warn{background:var(--warnbg);color:var(--warn)}.box.pl{background:var(--soft)}
+ol.steps{margin:4px 0;padding-left:24px}ol.steps li{margin-bottom:8px}
+.ans{font-size:34px;font-weight:800;color:var(--ok);background:var(--okbg);border-radius:16px;padding:6px 14px;margin:8px 0;animation:pop .4s ease-out}
+@keyframes pop{0%{transform:scale(.8);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+.page{animation:slide .28s ease-out both}
+@keyframes slide{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.page,.ans{animation:none}}
+.ex{font-size:17px;color:var(--muted)}
+mark{background:var(--yellow);color:#2a2350;border-radius:4px;padding:0 2px}
+.hrow{display:flex;gap:10px;align-items:flex-start}
+.hrow input[type=checkbox]{width:22px;height:22px;margin-top:5px;flex:none;accent-color:var(--p)}
+.hrow .t{flex:1;min-width:0}
+.tag{display:inline-block;font-size:12px;padding:0 8px;border-radius:9px;background:var(--soft);color:var(--p);margin-right:4px;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+.toc{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:9px 12px;margin-bottom:8px}
+.disp{background:#241d52;color:#fff;border-radius:18px;padding:10px 14px;text-align:right;margin-bottom:10px;overflow-x:auto}
+.disp small{display:block;color:#bdb4f5;min-height:26px;font-size:18px;white-space:nowrap}.disp b{font-size:38px;font-weight:700}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pad button{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 0;font-size:23px;font-weight:800;box-shadow:0 3px 0 var(--line)}
+.pad .o{background:var(--soft);color:var(--p);border-color:transparent;box-shadow:none}.pad .e{background:var(--p);color:#fff;border-color:var(--p)}.pad .c{background:#ffe0ea;color:#c2185b;border-color:transparent;box-shadow:none}
+.pt{width:100%;border-collapse:collapse}.pt td{border-bottom:2px dotted var(--line);padding:5px 4px;font-size:21px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--card);border-top:2px solid var(--line);display:flex;justify-content:center;
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+nav.tabs .in{display:flex;gap:4px;width:100%;max-width:700px}
+nav.tabs button{flex:1;min-width:0;background:transparent;border:0;border-radius:14px;padding:5px 2px;font-size:12px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px}
+nav.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button.on{background:var(--soft);color:var(--p)}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#241d52;color:#fff;padding:9px 16px;border-radius:20px;font-size:15px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:.96}
+details{margin:6px 0}summary{cursor:pointer;font-weight:700}
+</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+</head>
+<body>
+
+
+<div id="app">
+  <div id="page" class="page sel"></div>
+  <nav class="tabs"><div class="in">
+    <button data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span data-i="home">होम</span></button>
+    <button data-v="solve"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span data-i="solve">हल करो</span></button>
+    <button data-v="calc"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M9 12h1M14 12h1M9 16h1M14 16h1"/></svg><span data-i="calc">कैलकुलेटर</span></button>
+    <button data-v="notes"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 8h8M8 12h8"/></svg><span data-i="notes">नोट बुक</span></button>
+    <button data-v="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></svg><span data-i="search">खोजो</span></button>
+  </div></nav>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S={view:'home',lang:store.get('lang','hi'),cls:store.get('cls',''),hist:store.get('hist',[]),notes:store.get('notes',[]),custom:store.get('custom',{}),cur:null,noteId:null,q:'',calc:'',lastCalc:'',lastFull:'',filter:'all',sq:'',tbl:5,hf:'all'};
+const save=()=>{store.set('hist',S.hist);store.set('notes',S.notes);store.set('cls',S.cls);store.set('lang',S.lang);store.set('custom',S.custom)};
+const t=(h,e)=>S.lang==='en'?e:h;
+const L=a=>S.lang==='en'?a[1]:a[0];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1600)}
+function copyText(txt,msg){
+  const fb=()=>{const a=document.createElement('textarea');a.value=txt;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?(msg||t('कॉपी हो गया','Copied')):t('चुनकर खुद कॉपी करें','Select and copy by hand'))};
+  try{navigator.clipboard.writeText(txt).then(()=>toast(msg||t('कॉपी हो गया','Copied')),fb)}catch(e){fb()}
+}
+const small=()=>['LKG','UKG'].includes(S.cls)||+S.cls<=5;
+const clsName=c=>/^\d+$/.test(c)?[`कक्षा ${c}`,`Class ${c}`]:[c,c];
+
+/* ---------- भिन्न गणित ---------- */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const R=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;return{n:n/g,d:d/g}};
+const add=(a,b)=>R(a.n*b.d+b.n*a.d,a.d*b.d),sub=(a,b)=>R(a.n*b.d-b.n*a.d,a.d*b.d),mul=(a,b)=>R(a.n*b.n,a.d*b.d);
+const div=(a,b)=>{if(b.n===0)throw new Error('zero');return R(a.n*b.d,a.d*b.n)};
+const isInt=v=>v.d===1;
+const parseNum=s=>{if(!/^\d*\.?\d+$|^\d+\.?$/.test(s))throw new Error('num');if(s.includes('.')){const [i,f='']=s.split('.');return f?R(parseInt((i||'0')+f,10),Math.pow(10,f.length)):R(parseInt(i,10))}return R(parseInt(s,10))};
+const fmt=v=>isInt(v)?String(v.n):v.n+'/'+v.d;
+const fmtX=v=>isInt(v)?String(v.n):'('+v.n+'/'+v.d+')';
+const dec=v=>{const x=v.n/v.d;return Number.isInteger(x)?String(x):String(+x.toFixed(4))};
+const full=v=>isInt(v)?String(v.n):fmt(v)+' = '+dec(v);
+const neg=v=>R(-v.n,v.d);
+
+function norm(raw){
+  let s=raw.replace(/[०-९]/g,c=>'०१२३४५६७८९'.indexOf(c));
+  s=s.replace(/[×✕✖·]/g,'*').replace(/÷/g,'/').replace(/[−–—]/g,'-').replace(/²/g,'^2').replace(/³/g,'^3').replace(/[Xx]/g,m=>m.toLowerCase());
+  s=s.replace(/\s+/g,'').replace(/[=?]+$/,'');
+  if(!s.includes('=')) s=s.replace(/(\d)x(?=\d|\()/g,'$1*').replace(/\)x(?=\d)/g,')*');
+  return s;
+}
+function tokenize(s){
+  const tk=[];let i=0;
+  while(i<s.length){const c=s[i];
+    if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;tk.push({k:'n',v:parseNum(s.slice(i,j))});i=j}
+    else if('+-*/^()%√'.includes(c)){tk.push({k:'o',v:c});i++}
+    else throw new Error('char');}
+  for(let i=0;i<tk.length;i++){if(tk[i].k==='o'&&tk[i].v==='√'){const nx=tk[i+1];if(!nx||nx.k!=='n')throw new Error('root');const v=nx.v,rn=Math.sqrt(v.n),rd=Math.sqrt(v.d);
+    if(Number.isInteger(rn)&&Number.isInteger(rd))tk.splice(i,2,{k:'n',v:R(rn,rd)});else tk.splice(i,2,{k:'n',v:parseNum(Math.sqrt(v.n/v.d).toFixed(4)),approx:true})}}
+  for(let i=0;i<tk.length;i++){if(tk[i].k==='o'&&tk[i].v==='%'){const p=tk[i-1];if(!p||p.k!=='n')throw new Error('pct');tk.splice(i-1,2,{k:'n',v:div(p.v,R(100))});i--}}
+  const u=[];
+  for(let i=0;i<tk.length;i++){const c=tk[i],p=u[u.length-1];const pOpen=!p||(p.k==='o'&&p.v!==')');
+    if(c.k==='o'&&c.v==='-'&&pOpen){const nx=tk[i+1];if(nx&&nx.k==='n'){u.push({k:'n',v:neg(nx.v)});i++;continue}if(nx&&nx.k==='o'&&nx.v==='('){u.push({k:'n',v:R(-1)});u.push({k:'o',v:'*'});continue}throw new Error('neg')}
+    if(p&&((p.k==='n'||(p.k==='o'&&p.v===')'))&&((c.k==='n')||(c.k==='o'&&c.v==='(')))) u.push({k:'o',v:'*'});
+    u.push(c);}
+  return u;
+}
+const sym=o=>({'*':'×','/':'÷','-':'−','+':'+','^':'^'}[o]||o);
+function show(tk){let s='';tk.forEach((x,i)=>{const p=tk[i-1];const tx=x.k==='n'?fmtX(x.v):(x.v==='('||x.v===')'?x.v:sym(x.v));
+  if(i===0||(p&&p.k==='o'&&p.v==='(')||(x.k==='o'&&x.v===')'))s+=tx;else s+=' '+tx});return s}
+function evalSteps(tokens){
+  const steps=[{expr:show(tokens),note:t('सवाल','Question')}];let tk=tokens.slice(),g=0;
+  const rule={'^':t('घात: संख्या को खुद से गुणा करना','power: multiply a number by itself'),'*':t('गुणा: बराबर-बराबर कई बार जोड़ना','multiplication: repeated addition'),'/':t('भाग: बराबर हिस्सों में बाँटना','division: sharing equally'),'+':t('जोड़: मिलाना','addition: putting together'),'-':t('घटाव: निकालना','subtraction: taking away')};
+  while(!(tk.length===1&&tk[0].k==='n')){
+    if(++g>300)throw new Error('long');
+    let lo=0,hi=tk.length;const close=tk.findIndex(x=>x.k==='o'&&x.v===')');
+    if(close>=0){let open=-1;for(let i=close;i>=0;i--){if(tk[i].k==='o'&&tk[i].v==='('){open=i;break}}if(open<0)throw new Error('paren');
+      if(close-open===2&&tk[open+1].k==='n'){tk.splice(open,3,tk[open+1]);steps.push({expr:show(tk),note:t('कोष्ठक हटाया','Brackets removed')});continue}
+      lo=open+1;hi=close}
+    else if(tk.some(x=>x.k==='o'&&x.v==='('))throw new Error('paren');
+    let idx=-1;
+    for(const ops of [['^'],['*','/'],['+','-']]){for(let i=lo;i<hi;i++){if(tk[i].k==='o'&&ops.includes(tk[i].v)){idx=i;break}}if(idx>=0)break}
+    if(idx<0)throw new Error('noop');
+    const a=tk[idx-1],b=tk[idx+1],o=tk[idx].v;
+    if(!a||!b||a.k!=='n'||b.k!=='n'||idx-1<lo||idx+1>=hi)throw new Error('operand');
+    let r;
+    if(o==='+')r=add(a.v,b.v);else if(o==='-')r=sub(a.v,b.v);else if(o==='*')r=mul(a.v,b.v);else if(o==='/')r=div(a.v,b.v);
+    else{if(!isInt(b.v)||b.v.n<0||b.v.n>12)throw new Error('pow');r=R(1);for(let i=0;i<b.v.n;i++)r=mul(r,a.v)}
+    tk.splice(idx-1,3,{k:'n',v:r});
+    steps.push({expr:show(tk),note:`${fmt(a.v)} ${sym(o)} ${fmt(b.v)} = ${fmt(r)}  (${rule[o]})`});
+  }
+  return{steps,value:tk[0].v};
+}
+function cancelMethod(tokens){
+  if(!tokens.length||tokens[0].k!=='n'||!isInt(tokens[0].v)||tokens[0].v.n<=0)return null;
+  const num=[tokens[0].v.n],den=[];let hasDiv=false;
+  for(let i=1;i<tokens.length;i+=2){const o=tokens[i],n=tokens[i+1];
+    if(!o||!n||o.k!=='o'||n.k!=='n'||!isInt(n.v)||n.v.n<=0)return null;
+    if(o.v==='*')num.push(n.v.n);else if(o.v==='/'){den.push(n.v.n);hasDiv=true}else return null}
+  if(!hasDiv)return null;
+  const out=[];
+  out.push(t('ऊपर (गुणा वाले): ','Top (multiplied): ')+num.join(' × ')+'\n'+t('नीचे (भाग वाले): ','Bottom (divided by): ')+den.join(' × '));
+  let cut=false;
+  for(let j=0;j<den.length;j++){for(let i=0;i<num.length;i++){const g=gcd(num[i],den[j]);if(g>1&&den[j]>1){
+    out.push(t(`ऊपर का ${num[i]} और नीचे का ${den[j]} में ${g} से क्रॉसिंग (काटना): ${num[i]}÷${g}=${num[i]/g}, ${den[j]}÷${g}=${den[j]/g}`,`Crossing (cancelling) top ${num[i]} and bottom ${den[j]} by ${g}: ${num[i]}÷${g}=${num[i]/g}, ${den[j]}÷${g}=${den[j]/g}`));
+    num[i]/=g;den[j]/=g;cut=true}}}
+  if(!cut)return null;
+  const top=num.reduce((a,b)=>a*b,1),bot=den.reduce((a,b)=>a*b,1);
+  out.push(t(`बचा: ऊपर ${num.join(' × ')} = ${top}, नीचे ${den.join(' × ')} = ${bot}`,`Left: top ${num.join(' × ')} = ${top}, bottom ${den.join(' × ')} = ${bot}`)+(bot===1?t(` → उत्तर ${top}`,` → answer ${top}`):` → ${top}/${bot}`));
+  return out;
+}
+function parseLinear(s){
+  const tk=[];let i=0;
+  while(i<s.length){const c=s[i];
+    if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;tk.push({k:'n',v:parseNum(s.slice(i,j))});i=j}
+    else if(c==='x'){tk.push({k:'x'});i++}
+    else if('+-*/()'.includes(c)){tk.push({k:'o',v:c});i++}
+    else throw new Error('c');}
+  const u=[];for(const c of tk){const p=u[u.length-1];if(p&&(p.k==='n'||p.k==='x'||(p.k==='o'&&p.v===')'))&&(c.k==='n'||c.k==='x'||(c.k==='o'&&c.v==='(')))u.push({k:'o',v:'*'});u.push(c)}
+  let pos=0;const Z=R(0),Ln=(a,b)=>({a,b});
+  function expr(){let v=term();while(u[pos]&&u[pos].k==='o'&&'+-'.includes(u[pos].v)){const op=u[pos++].v,r=term();v=op==='+'?Ln(add(v.a,r.a),add(v.b,r.b)):Ln(sub(v.a,r.a),sub(v.b,r.b))}return v}
+  function term(){let v=un();while(u[pos]&&u[pos].k==='o'&&'*/'.includes(u[pos].v)){const op=u[pos++].v,r=un();
+    if(op==='*'){if(v.a.n!==0&&r.a.n!==0)throw new Error('nl');v=v.a.n===0?Ln(mul(r.a,v.b),mul(r.b,v.b)):Ln(mul(v.a,r.b),mul(v.b,r.b))}
+    else{if(r.a.n!==0)throw new Error('nl');v=Ln(div(v.a,r.b),div(v.b,r.b))}}return v}
+  function un(){if(u[pos]&&u[pos].k==='o'&&u[pos].v==='-'){pos++;const v=un();return Ln(neg(v.a),neg(v.b))}if(u[pos]&&u[pos].k==='o'&&u[pos].v==='+'){pos++;return un()}return pr()}
+  function pr(){const c=u[pos++];if(!c)throw new Error('e');if(c.k==='n')return Ln(Z,c.v);if(c.k==='x')return Ln(R(1),Z);if(c.k==='o'&&c.v==='('){const v=expr();if(!u[pos]||u[pos].v!==')')throw new Error('p');pos++;return v}throw new Error('e')}
+  const r=expr();if(pos!==u.length)throw new Error('e');return r;
+}
+const fLin=l=>{let s='';if(l.a.n!==0){s=l.a.n===1&&l.a.d===1?'x':(l.a.n===-1&&l.a.d===1?'−x':(isInt(l.a)?l.a.n:'('+fmt(l.a)+')')+'x')}
+  if(l.b.n!==0){if(!s)s=fmt(l.b).replace('-','−');else s+=(l.b.n<0?' − ':' + ')+fmt(R(Math.abs(l.b.n),l.b.d))}
+  return s||'0'};
+const evalLin=(l,x)=>add(mul(l.a,x),l.b);
+
+/* ---------- उदाहरण, नियम, बोलने की लाइनें (हिंदी | English) ---------- */
+const EX={
+ expr:{s:['जैसे 5 बच्चों के पास 6-6 टॉफ़ी हैं: 5 × 6 = 30 टॉफ़ी। इन्हें 5 बच्चों में बाँटो तो हर बच्चे को 30 ÷ 5 = 6।','5 children have 6 toffees each: 5 × 6 = 30 toffees. Share them among 5 children: 30 ÷ 5 = 6 each.'],
+       b:['जैसे 2 + 3 × 4 में पहले गुणा: 3 × 4 = 12, फिर जोड़: 2 + 12 = 14। जोड़ को पहले करोगे तो 20 आएगा, जो ग़लत है।','In 2 + 3 × 4, multiply first: 3 × 4 = 12, then add: 2 + 12 = 14. If you add first you get 20, which is wrong.']},
+ ratio:{s:['3 पेन के 15 रुपये हैं, तो 7 पेन के कितने? 3 : 15 = 7 : x। क्रॉसिंग से 3 × x = 15 × 7, x = 35 रुपये।','3 pens cost 15 rupees. How much for 7 pens? 3 : 15 = 7 : x. By crossing, 3 × x = 15 × 7, x = 35 rupees.'],
+        b:['गाड़ी 2 घंटे में 90 किमी चलती है, तो 5 घंटे में? 2 : 90 = 5 : x। क्रॉसिंग से 2x = 450, x = 225 किमी।','A car runs 90 km in 2 hours. How far in 5 hours? 2 : 90 = 5 : x. By crossing, 2x = 450, x = 225 km.']},
+ percent:{s:['20 टॉफ़ी में से 50% यानी आधी = 10 टॉफ़ी।','50% of 20 toffees means half = 10 toffees.'],
+          b:['मोबाइल ₹10,000 का है और 15% छूट है: 10000 × 15 ÷ 100 = ₹1,500 की छूट।','A phone costs ₹10,000 with 15% discount: 10000 × 15 ÷ 100 = ₹1,500 off.']},
+ linear:{s:['मेरे पास कोई संख्या है, उसमें 5 जोड़ने पर 12 आया। संख्या 12 − 5 = 7।','I have a number. Adding 5 gives 12. The number is 12 − 5 = 7.'],
+         b:['x + 5 = 12 में दोनों तरफ़ से 5 घटाओ, तो x = 7। जो एक तरफ़ से हटाओ, वही दूसरी तरफ़ से भी हटाओ।','In x + 5 = 12, take 5 from both sides, so x = 7. Whatever you remove from one side, remove from the other.']},
+ cancel:{s:['5 × 6 ÷ 5 में ऊपर का 5 और नीचे का 5 कट जाते हैं, बचा 6।','In 5 × 6 ÷ 5, the top 5 and bottom 5 cancel, leaving 6.'],
+         b:['18 × 7 ÷ 9 में 18 और 9 को 9 से काटो: 2 × 7 = 14।','In 18 × 7 ÷ 9, cancel 18 and 9 by 9: 2 × 7 = 14.']}
+};
+const TELL={
+ expr:{s:['"जोड़-घटाव से पहले गुणा-भाग करो। कोष्ठक हो तो उसे सबसे पहले करो।"','"Do multiplication and division before addition and subtraction. Do brackets first."'],
+       b:['"क्रम याद रखो: कोष्ठक, घात, गुणा-भाग (बाएँ से दाएँ), फिर जोड़-घटाव।"','"Remember the order: brackets, powers, multiply and divide (left to right), then add and subtract."']},
+ ratio:{s:['"दोनों तरफ़ तिरछा गुणा करो। जो अंक पता है वो गुणा करो, फिर x के बराबर रखो।"','"Multiply crosswise. Multiply the known numbers and set it equal to x."'],
+        b:['"क्रॉसिंग करो: पहली का ऊपर × दूसरी का नीचे, और पहली का नीचे × दूसरी का ऊपर। दोनों बराबर लिखो।"','"Cross-multiply: first top × second bottom, and first bottom × second top. Write them equal."']},
+ percent:{s:['"प्रतिशत यानी सौ में से कितने। संख्या × प्रतिशत ÷ 100।"','"Percent means out of 100. Number × percent ÷ 100."'],
+          b:['"x% of y = y × x ÷ 100। पहले गुणा, फिर 100 से भाग।"','"x% of y = y × x ÷ 100. Multiply first, then divide by 100."']},
+ linear:{s:['"जो एक तरफ़ हटाओ, वही दूसरी तरफ़ भी हटाओ। x अकेला करना है।"','"What you remove from one side, remove from the other. We want x alone."'],
+         b:['"x वाले पद एक तरफ़, संख्याएँ दूसरी तरफ़। जगह बदलने पर चिह्न बदलता है।"','"x terms on one side, numbers on the other. The sign changes when a term crosses over."']}
+};
+const RULE={
+ expr:['गणना का क्रम (BODMAS): पहले कोष्ठक (), फिर घात, फिर गुणा और भाग (बाएँ से दाएँ), फिर जोड़ और घटाव।','Order of operations (BODMAS): brackets first, then powers, then multiplication and division (left to right), then addition and subtraction.'],
+ ratio:['अनुपात-समानुपात: a : b = c : d हो तो क्रॉसिंग (तिरछा गुणा) से a × d = b × c।','Ratio and proportion: if a : b = c : d, then by crossing (cross-multiplication) a × d = b × c.'],
+ percent:['प्रतिशत: x% का मतलब x/100। किसी संख्या का x% = संख्या × x ÷ 100।','Percentage: x% means x/100. x% of a number = number × x ÷ 100.'],
+ linear:['सरल समीकरण: x वाले पद एक तरफ़ और संख्याएँ दूसरी तरफ़ करके x निकालो, फिर जाँचो।','Simple equation: bring x terms to one side and numbers to the other, find x, then check.']
+};
+const TITLE={expr:['गणना','Calculation'],ratio:['अनुपात','Ratio'],percent:['प्रतिशत','Percentage'],linear:['सरल समीकरण','Simple equation']};
+const MISTAKE={
+ expr:['सबसे आम ग़लती: गुणा-भाग से पहले जोड़-घटाव कर देना। क्रम बदलने से जवाब बदल जाता है, इसलिए हर बार पहले ये देखो कि कौन सा चिह्न पहले आएगा।','Most common mistake: adding or subtracting before multiplying or dividing. Changing the order changes the answer, so always check which sign comes first.'],
+ cancel:['ध्यान रखो: काटते समय ऊपर की संख्या को नीचे की संख्या से ही काटना है, ऊपर-ऊपर नहीं। और जो संख्या कट जाए उसकी जगह बचा हुआ अंक (जैसे 1) लिखना मत भूलो।','Remember: cancel a top number only with a bottom number, never top with top. And write the leftover digit (like 1) in place of what you cancelled.'],
+ ratio:['सबसे आम ग़लती: सीधा गुणा कर देना। क्रॉसिंग में तिरछा गुणा होता है: पहली का ऊपर × दूसरी का नीचे, और पहली का नीचे × दूसरी का ऊपर।','Most common mistake: multiplying straight across. Crossing means diagonal multiplication: first top × second bottom, and first bottom × second top.'],
+ percent:['सबसे आम ग़लती: आख़िर में 100 से भाग देना भूल जाना। प्रतिशत हमेशा "100 में से" होता है।','Most common mistake: forgetting to divide by 100 at the end. Percent is always "out of 100".'],
+ linear:['सबसे आम ग़लती: संख्या को दूसरी तरफ़ ले जाते समय चिह्न न बदलना। + वाली संख्या दूसरी तरफ़ जाकर − हो जाती है, और − वाली + हो जाती है।','Most common mistake: not changing the sign when a number moves to the other side. + becomes − and − becomes +.']
+};
+const NAMES={'+':['जोड़','addition'],'-':['घटाव','subtraction'],'*':['गुणा','multiplication'],'/':['भाग','division'],'^':['घात','power']};
+function introText(sol){
+  if(sol.type==='expr'){const ops=(sol.ops||[]).map(o=>L(NAMES[o]));return t('चलो इसे साथ में हल करते हैं। इस सवाल में '+(ops.length?ops.join(', ')+' है':'संख्याएँ हैं')+'। यहाँ असली बात ये है कि पहले कौन सा काम करना है, क्योंकि क्रम बदलने से जवाब बदल जाता है।',"Let's solve this together. This question has "+(ops.length?ops.join(', '):'numbers')+'. The key is which step to do first, because changing the order changes the answer.')}
+  if(sol.type==='ratio')return t('चलो इसे साथ में हल करते हैं। अनुपात का मतलब है दो चीज़ों की आपस में तुलना। यहाँ दो अनुपात बराबर लिखे हैं, पर उनमें से एक संख्या छिपी है (x)। क्रॉसिंग यानी तिरछा गुणा करके हम उसे निकाल लेंगे।',"Let's solve this together. A ratio compares two things. Here two ratios are equal but one number is hidden (x). We will find it by crossing, which means cross-multiplication.");
+  if(sol.type==='percent')return t('चलो इसे साथ में हल करते हैं। प्रतिशत का मतलब है "हर 100 में कितने"। इसलिए जो भी संख्या है, उसके 100 बराबर हिस्से सोचो और उनमें से जितने प्रतिशत कहा है उतने ले लो।',"Let's solve this together. Percent means \"out of every 100\". Think of the number split into 100 equal parts and take as many parts as the percent says.");
+  if(sol.type==='linear')return t('चलो इसे साथ में हल करते हैं। x एक छिपी हुई संख्या है और हमें उसे अकेला करना है। इसे तराज़ू की तरह सोचो: दोनों पलड़ों पर बराबर बदलाव करोगे तो तराज़ू बराबर ही रहेगा।',"Let's solve this together. x is a hidden number and we want it alone. Think of a balance scale: if you change both sides equally, it stays balanced.");
+  return t('चलो इसे साथ में हल करते हैं।',"Let's solve this together.");
+}
+const closing=()=>t('शाबाश! अब इसी तरह के 5 नए सवाल खुद करके देखो, जवाब छिपे रहेंगे और बाद में देख सकते हो।','Well done! Now try 5 new questions like this one. The answers stay hidden until you look.');
+
+/* ---------- हल करने वाला ---------- */
+function mk(type,steps,answer,check,q){return{type,title:L(TITLE[type]),steps,answer,check,q,rule:L(RULE[type])}}
+function solve(raw){
+  const q=raw.trim();if(!q)return null;
+  const eng=q.replace(/[०-९]/g,c=>'०१२३४५६७८९'.indexOf(c));
+  let m=eng.match(/(\d+(?:\.\d+)?)\s*%\s*(?:का|of)\s*(\d+(?:\.\d+)?)/i),A,B;
+  if(m){B=parseNum(m[1]);A=parseNum(m[2])}else{m=eng.match(/(\d+(?:\.\d+)?)\s*(?:का|of)\s*(\d+(?:\.\d+)?)\s*%/i);if(m){A=parseNum(m[1]);B=parseNum(m[2])}}
+  if(m&&A&&B){
+    const num=mul(A,B),res=div(num,R(100));
+    return mk('percent',[t(`${fmt(A)} का ${fmt(B)}% = ${fmt(A)} × ${fmt(B)} ÷ 100`,`${fmt(B)}% of ${fmt(A)} = ${fmt(A)} × ${fmt(B)} ÷ 100`),`${fmt(A)} × ${fmt(B)} = ${fmt(num)}`,`${fmt(num)} ÷ 100 = ${fmt(res)}`],full(res),
+      t(`जाँच: ${fmt(res)} × 100 ÷ ${fmt(A)} = ${dec(div(mul(res,R(100)),A))}% ✔`,`Check: ${fmt(res)} × 100 ÷ ${fmt(A)} = ${dec(div(mul(res,R(100)),A))}% ✔`),q);
+  }
+  const s=norm(q),P='(\\d+(?:\\.\\d+)?|x)';
+  let mm=s.match(new RegExp(`^${P}:${P}=${P}:${P}$`))||s.match(new RegExp(`^${P}/${P}=${P}/${P}$`));
+  if(mm){
+    const raw4=mm.slice(1,5),fr=s.includes('/'),xs=raw4.filter(z=>z==='x').length;
+    if(xs<=1){
+      const v=raw4.map(z=>z==='x'?null:parseNum(z)),sh=raw4.map(z=>z==='x'?'x':fmt(parseNum(z))),sep=fr?' / ':' : ';
+      const steps=[t('बराबरी लिखी: ','Equality: ')+`${sh[0]}${sep}${sh[1]} = ${sh[2]}${sep}${sh[3]}`,t('क्रॉसिंग (तिरछा गुणा): ','Crossing (cross-multiplication): ')+`${sh[0]} × ${sh[3]} = ${sh[1]} × ${sh[2]}`];
+      if(xs===0){const l=mul(v[0],v[3]),r=mul(v[1],v[2]);steps.push(`${fmt(v[0])} × ${fmt(v[3])} = ${fmt(l)} ${t('और','and')} ${fmt(v[1])} × ${fmt(v[2])} = ${fmt(r)}`);
+        const eq=l.n===r.n&&l.d===r.d;return mk('ratio',steps,eq?t('बराबर हैं ✔','Equal ✔'):t('बराबर नहीं हैं ✘','Not equal ✘'),eq?t('दोनों गुणनफल बराबर हैं।','Both products are equal.'):t('दोनों गुणनफल अलग हैं।','The two products are different.'),q)}
+      const xi=v.indexOf(null),sideL=[0,3],sideR=[1,2],xl=sideL.includes(xi),mine=xl?sideL:sideR,other=xl?sideR:sideL;
+      const o=mine[0]===xi?mine[1]:mine[0],otherProd=mul(v[other[0]],v[other[1]]);
+      steps.push(t('संख्याएँ रखीं: ','Putting numbers: ')+`${fmt(v[o])}x = ${fmt(otherProd)}  (${fmt(v[other[0]])} × ${fmt(v[other[1]])} = ${fmt(otherProd)})`);
+      const x=div(otherProd,v[o]);steps.push(`x = ${fmt(otherProd)} ÷ ${fmt(v[o])} = ${fmt(x)}`);
+      const vv=v.slice();vv[xi]=x;const l=mul(vv[0],vv[3]),r=mul(vv[1],vv[2]);
+      return mk('ratio',steps,'x = '+full(x),t('जाँच: ','Check: ')+`${fmt(vv[0])} × ${fmt(vv[3])} = ${fmt(l)} ${t('और','and')} ${fmt(vv[1])} × ${fmt(vv[2])} = ${fmt(r)} ${l.n===r.n&&l.d===r.d?'✔':'✘'}`,q);
+    }
+  }
+  if(s.includes('=')&&s.includes('x')&&s.split('=').length===2){
+    try{
+      const [ls,rs]=s.split('='),Lh=parseLinear(ls),Rr=parseLinear(rs),a=sub(Lh.a,Rr.a),b=sub(Rr.b,Lh.b),pr=z=>z.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+      const steps=[t('समीकरण: ','Equation: ')+`${pr(ls)} = ${pr(rs)}`,t('दोनों तरफ़ सरल करने पर: ','Simplifying both sides: ')+`${fLin(Lh)} = ${fLin(Rr)}`];
+      if(a.n===0)return mk('linear',steps.concat([t('x के पद कट गए।','The x terms cancelled.')]),b.n===0?t('हर x सही है (अनगिनत हल)','Every x works (infinite solutions)'):t('कोई हल नहीं','No solution'),'',q);
+      steps.push(t('x वाले पद एक तरफ़ और संख्याएँ दूसरी तरफ़: ','x terms on one side, numbers on the other: ')+`${fmt(a)}x = ${fmt(b)}`);
+      const x=div(b,a);steps.push(`x = ${fmt(b)} ÷ ${fmt(a)} = ${fmt(x)}`);
+      const lv=evalLin(Lh,x),rv=evalLin(Rr,x);
+      return mk('linear',steps,'x = '+full(x),t('जाँच: ','Check: ')+`x = ${fmt(x)} ${t('रखने पर बायाँ','gives left')} = ${fmt(lv)}, ${t('दायाँ','right')} = ${fmt(rv)} ${lv.n===rv.n&&lv.d===rv.d?'✔':'✘'}`,q);
+    }catch(e){return null}
+  }
+  if(!s.includes('=')&&!s.includes('x')){
+    try{
+      const tk=tokenize(s);if(!tk.length)return null;
+      const {steps,value}=evalSteps(tk),approx=tk.some(z=>z.approx);
+      const lst=steps.map((z,i)=>i===0?t('सवाल: ','Question: ')+z.expr:z.expr+'   ['+z.note+']');
+      const sol=mk('expr',lst,full(value)+(approx?t('  (लगभग)','  (approx.)'):''),isInt(value)?'':t('भिन्न का दशमलव रूप: ','Decimal form: ')+dec(value),q);
+      sol.ops=[...new Set(tk.filter(z=>z.k==='o'&&'+-*/^'.includes(z.v)).map(z=>z.v))];
+      const c=cancelMethod(tk);if(c)sol.cross=c;
+      return sol;
+    }catch(e){return null}
+  }
+  return null;
+}
+const mistakeOf=sol=>L(sol.cross&&sol.type==='expr'?MISTAKE.cancel:(MISTAKE[sol.type]||['','']));
+function plainText(sol){
+  let x=t('सवाल: ','Question: ')+sol.q+'\n\n'+introText(sol)+'\n\n'+t('नियम: ','Rule: ')+sol.rule+'\n\n'+t('कदम:','Steps:')+'\n'+sol.steps.map((z,i)=>(i+1)+'. '+z).join('\n');
+  if(sol.cross)x+='\n\n'+t('दूसरा तरीका (क्रॉसिंग, यानी काटना):','Another way (crossing, i.e. cancelling):')+'\n'+sol.cross.join('\n');
+  x+='\n\n'+t('उत्तर: ','Answer: ')+sol.answer;if(sol.check)x+='\n'+sol.check;
+  return x+'\n\n'+mistakeOf(sol)}
+const claudeText=q=>S.lang==='en'
+ ?`This is a Class ${S.cls||''} maths question. Please solve it in simple English, step by step, with an everyday example, show crossing or any other method, and finally check the answer.\n\nQuestion: ${q}`
+ :`कक्षा ${S.cls||''} का गणित का सवाल है। कृपया हिंदी में, आसान भाषा में, कदम-दर-कदम, रोज़ के उदाहरण के साथ हल करो, क्रॉसिंग या कोई तरीका हो तो वो भी बताओ, और अंत में जाँच भी करो।\n\nसवाल: ${q}`;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function practice(type){
+  const out=[],types=type&&type!=='cancel'?[type]:['expr','ratio','percent','linear'];
+  for(let i=0;i<5;i++){const ty=types[i%types.length];let q;
+    if(ty==='ratio'){const a=rnd(2,6),mm=rnd(2,6),c=rnd(2,9);q=`${a} : ${a*mm} = ${c} : x`}
+    else if(ty==='percent'){q=`${[10,20,25,50][rnd(0,3)]}% of ${[40,80,120,200,250,400][rnd(0,5)]}`}
+    else if(ty==='linear'){const a=rnd(2,9),xv=rnd(2,12),b=rnd(1,15);q=`${a}x + ${b} = ${a*xv+b}`}
+    else{const a=rnd(2,9),b=rnd(2,9),c=rnd(2,9);q=[`${a} × ${b} ÷ ${a}`,`${a} + ${b} × ${c}`,`(${a} + ${b}) × ${c}`,`${a*b} ÷ ${b} + ${c}`][rnd(0,3)]}
+    const sol=solve(q);out.push({q,a:sol?sol.answer:''})}
+  return out}
+
+/* ---------- गणित का सिलेबस ---------- */
+const COLORS=['#ff5fa2','#ff9f1c','#19b6a4','#3a86ff','#8b5cf6','#ef476f','#0aa37f','#f08c00','#4361ee','#e63946','#7209b7','#2a9d8f'];
+const CLASSES=['LKG','UKG','1','2','3','4','5','6','7','8','9','10'];
+const GEN='सामान्य विषय सूची है, राजस्थान बोर्ड की किताब के अध्याय अलग हो सकते हैं। अपनी किताब के अध्याय नीचे जोड़ सकते हो।|This is a general topic list. Chapters in the Rajasthan Board book may differ. You can add your own book chapters below.';
+const OLD='सूची NCERT-आधारित पुराने सत्र (2021-22) की है। नई किताब के अध्याय अलग हो सकते हैं, इसलिए अपनी किताब से मिला लें।|This list is based on the older NCERT-based syllabus (2021-22). Chapters in your new book may differ, so match it with your book.';
+const NEW10='सूची RBSE कक्षा 10 गणित 2026-27 की है। अपनी किताब से मिला लें।|This list follows RBSE Class 10 Maths 2026-27. Please match it with your book.';
+const MATHS={
+ 'LKG':{n:GEN,i:[['गिनती 1 से 20','Counting 1 to 20'],['अंक पहचान 1 से 10','Recognising numbers 1 to 10'],['आकृतियाँ: गोला, चौकोर, त्रिकोण','Shapes: circle, square, triangle'],['छोटा-बड़ा, लंबा-छोटा','Big-small, tall-short'],['रंग और पैटर्न','Colours and patterns'],['ज़्यादा-कम','More and less']]},
+ 'UKG':{n:GEN,i:[['गिनती 1 से 100','Counting 1 to 100'],['पहले और बाद की संख्या','Before and after numbers'],['जोड़ (1 से 10)','Addition (1 to 10)','2+3+4'],['घटाव (1 से 10)','Subtraction (1 to 10)','9-4'],['आकृतियाँ और पैटर्न','Shapes and patterns'],['माप: हल्का-भारी','Measuring: light-heavy'],['दिन और समय','Days and time'],['सिक्के और नोट पहचान','Coins and notes']]},
+ '1':{n:GEN,i:[['संख्याएँ 1 से 100','Numbers 1 to 100'],['जोड़ और घटाव','Addition and subtraction','25+17-9'],['आकृतियाँ','Shapes'],['माप: लंबाई-वज़न','Measurement: length and weight'],['समय और कैलेंडर','Time and calendar'],['पैसे','Money'],['पैटर्न','Patterns']]},
+ '2':{n:GEN,i:[['संख्याएँ 1000 तक','Numbers up to 1000'],['जोड़-घटाव (हासिल और उधार)','Addition and subtraction with carrying and borrowing','345+278-120'],['गुणा का परिचय, पहाड़े 2 से 5','Introduction to multiplication, tables 2 to 5','4×5'],['भाग का परिचय','Introduction to division','20÷4'],['माप','Measurement'],['समय','Time'],['पैसे','Money'],['आकृतियाँ','Shapes'],['आँकड़े','Data']]},
+ '3':{n:GEN,i:[['4 अंकों की संख्याएँ','4-digit numbers'],['जोड़ और घटाव','Addition and subtraction','4567+2345-1234'],['गुणा और भाग, पहाड़े 2 से 10','Multiplication and division, tables 2 to 10','5×6÷5'],['भिन्न का परिचय','Introduction to fractions','1/2+1/4'],['माप: लंबाई, वज़न, आयतन','Length, weight, volume'],['समय','Time'],['पैसे','Money'],['ज्यामिति','Geometry'],['आँकड़े','Data']]},
+ '4':{n:GEN,i:[['बड़ी संख्याएँ (लाख तक)','Large numbers up to lakhs'],['चारों संक्रियाएँ','Four operations','(2+3)×4−5'],['भिन्न','Fractions','1/2+3/4'],['दशमलव का परिचय','Introduction to decimals','1.5×4'],['रेखाएँ और कोण','Lines and angles'],['परिमाप और क्षेत्रफल','Perimeter and area'],['समय और पैसे','Time and money'],['आँकड़े','Data']]},
+ '5':{n:GEN,i:[['बड़ी संख्याएँ (करोड़ तक)','Large numbers up to crores'],['गुणा और भाग','Multiplication and division','18×7÷9'],['भिन्न और दशमलव','Fractions and decimals','2/3+1/4'],['प्रतिशत का परिचय','Introduction to percentage','200 का 15%'],['ज्यामिति','Geometry'],['परिमाप, क्षेत्रफल, आयतन','Perimeter, area, volume'],['माप रूपांतरण','Unit conversion'],['औसत और आँकड़े','Average and data']]},
+ '6':{n:OLD,i:[['हमारी संख्याओं की जानकारी','Knowing Our Numbers'],['पूर्ण संख्याएँ','Whole Numbers','(2+3)×4−5'],['संख्याओं के साथ खेलना','Playing with Numbers'],['ज्यामिति की बुनियादी धारणाएँ','Basic Geometrical Ideas'],['प्रारंभिक आकारों की समझ','Understanding Elementary Shapes'],['पूर्णांक','Integers','-3+5'],['भिन्न','Fractions','1/2+3/4'],['दशमलव','Decimals','1.5×4'],['आँकड़ों का प्रबंधन','Data Handling'],['क्षेत्रमिति','Mensuration'],['बीजगणित','Algebra','2x + 3 = 11'],['अनुपात और समानुपात','Ratio and Proportion','3 : 5 = x : 20'],['सममिति','Symmetry'],['प्रायोगिक ज्यामिति','Practical Geometry']]},
+ '7':{n:OLD,i:[['पूर्णांक','Integers','-7+10'],['भिन्न और दशमलव','Fractions and Decimals','2/3+1/4'],['आँकड़ों का प्रबंधन','Data Handling'],['सरल समीकरण','Simple Equations','3x - 5 = 10'],['रेखाएँ और कोण','Lines and Angles'],['त्रिभुज और उसके गुण','The Triangle and Its Properties'],['त्रिभुजों की सर्वांगसमता','Congruence of Triangles'],['राशियों की तुलना','Comparing Quantities','200 का 15%'],['परिमेय संख्याएँ','Rational Numbers','1/3+1/6'],['प्रायोगिक ज्यामिति','Practical Geometry'],['परिमाप और क्षेत्रफल','Perimeter and Area'],['बीजीय व्यंजक','Algebraic Expressions'],['घातांक और घात','Exponents and Powers','2^5'],['सममिति','Symmetry'],['ठोस आकृतियों का चित्रण','Visualising Solid Shapes']]},
+ '8':{n:OLD,i:[['परिमेय संख्याएँ','Rational Numbers','1/2+3/4'],['एक चर वाले रैखिक समीकरण','Linear Equations in One Variable','3(x+1)=2x+9'],['चतुर्भुजों को समझना','Understanding Quadrilaterals'],['प्रायोगिक ज्यामिति','Practical Geometry'],['आँकड़ों का प्रबंधन','Data Handling'],['वर्ग और वर्गमूल','Square and Square Roots','√144'],['घन और घनमूल','Cube and Cube Roots'],['राशियों की तुलना','Comparing Quantities','15% of 2400'],['बीजीय व्यंजक एवं सर्वसमिकाएँ','Algebraic Expressions and Identities'],['ठोस आकृतियों का चित्रण','Visualising Solid Shapes'],['क्षेत्रमिति','Mensuration'],['घातांक और घात','Exponents and Powers','2^5'],['सीधा और प्रतिलोम समानुपात','Direct and Inverse Proportions','6 : 4 = 9 : x'],['गुणनखंडन','Factorisation'],['ग्राफ़ का परिचय','Introduction to Graphs'],['संख्याओं के साथ खेलना','Playing with Numbers']]},
+ '9':{n:OLD,i:[['संख्या पद्धति','Number Systems','√81+2^3'],['बहुपद','Polynomials'],['निर्देशांक ज्यामिति','Coordinate Geometry'],['दो चरों वाले रैखिक समीकरण','Linear Equations in Two Variables'],['यूक्लिड की ज्यामिति का परिचय','Introduction to Euclid\'s Geometry'],['रेखाएँ और कोण','Lines and Angles'],['त्रिभुज','Triangles'],['चतुर्भुज','Quadrilaterals'],['समांतर चतुर्भुजों और त्रिभुजों के क्षेत्रफल','Areas of Parallelograms and Triangles'],['वृत्त','Circles'],['रचनाएँ','Constructions'],['हीरोन का सूत्र','Heron\'s Formula'],['पृष्ठीय क्षेत्रफल और आयतन','Surface Areas and Volumes'],['सांख्यिकी','Statistics'],['प्रायिकता','Probability']]},
+ '10':{n:NEW10,i:[['वास्तविक संख्याएँ','Real Numbers','HCF, LCM, अभाज्य गुणनखंड|HCF, LCM, prime factorisation'],['बहुपद','Polynomials','शून्यक और गुणांकों का संबंध|zeroes and coefficients'],['दो चरों वाले रैखिक समीकरण युग्म','Pair of Linear Equations in Two Variables','प्रतिस्थापन, विलोपन, ग्राफ़|substitution, elimination, graph'],['द्विघात समीकरण','Quadratic Equations','गुणनखंडन, द्विघात सूत्र|factorisation, quadratic formula'],['समान्तर श्रेढ़ी','Arithmetic Progressions','nवाँ पद, n पदों का योग|nth term, sum of n terms'],['त्रिभुज','Triangles','समरूप त्रिभुज, BPT|similar triangles, BPT'],['निर्देशांक ज्यामिति','Coordinate Geometry','दूरी, विभाजन सूत्र|distance, section formula'],['त्रिकोणमिति का परिचय','Introduction to Trigonometry','अनुपात, सर्वसमिकाएँ|ratios, identities'],['त्रिकोणमिति के अनुप्रयोग','Applications of Trigonometry','ऊँचाई और दूरी|heights and distances'],['वृत्त','Circles','स्पर्श रेखाएँ|tangents'],['वृत्तों से संबंधित क्षेत्रफल','Areas Related to Circles','त्रिज्यखंड, वृत्तखंड|sector, segment'],['पृष्ठीय क्षेत्रफल और आयतन','Surface Areas and Volumes','बेलन, शंकु, गोला|cylinder, cone, sphere'],['सांख्यिकी','Statistics','माध्य, माध्यिका, बहुलक|mean, median, mode'],['प्रायिकता','Probability','सरल प्रायिकता|simple probability']]}
+};
+const SUBJECTS=[['गणित','Maths','#6d4aff',true],['हिंदी','Hindi','#ff5fa2',false],['अंग्रेज़ी','English','#3a86ff',false],['विज्ञान / EVS','Science / EVS','#19b6a4',false],['सामाजिक विज्ञान','Social Science','#ff9f1c',false],['संस्कृत','Sanskrit','#8b5cf6',false]];
+
+/* ---------- पन्ने ---------- */
+const TITLES={home:['My Class','My Class'],class:['','' ],solve:['सवाल हल करो','Solve a question'],calc:['कैलकुलेटर','Calculator'],notes:['नोट बुक','Notebook'],search:['खोजो','Search'],hist:['हल किए सवाल','Solved questions'],tables:['पहाड़े','Tables'],formulas:['सूत्र','Formulas']};
+function go(v,opt){
+  S.view=v;
+  document.querySelectorAll('nav.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v||(v==='class'&&b.dataset.v==='home'))});
+  document.querySelectorAll('nav.tabs [data-i]').forEach(sp=>{const k=sp.dataset.i;sp.textContent=L({home:['होम','Home'],solve:['हल करो','Solve'],calc:['कैलकुलेटर','Calc'],notes:['नोट बुक','Notes'],search:['खोजो','Search']}[k])});
+  const pg=$('#page');pg.style.animation='none';pg.offsetHeight;pg.style.animation='';
+  ({home:rHome,class:rClass,solve:rSolve,calc:rCalc,notes:rNotes,search:rSearch,hist:rHist,tables:rTables,formulas:rFormulas}[v])(opt);
+  window.scrollTo(0,0);
+}
+const topBar=(title,back)=>`<div class="top">${back?`<button class="back" data-go="${back}">← ${t('पीछे','Back')}</button>`:''}<h2>${esc(title)}</h2></div>`;
+function rHome(){
+  const today=S.hist.filter(h=>new Date(h.ts).toDateString()===new Date().toDateString()).length;
+  $('#page').innerHTML=`<div class="banner"><div class="bhead"><img src="icon-192.png" alt="" onerror="this.style.display='none'"><div><h1>My Class</h1><small>${t('LKG से 10वीं तक · राजस्थान बोर्ड','LKG to Class 10 · Rajasthan Board')}</small></div>
+  <div class="lang"><button data-lang="hi" class="${S.lang==='hi'?'on':''}">हिंदी</button><button data-lang="en" class="${S.lang==='en'?'on':''}">EN</button></div></div>
+  <div class="today">${t('नमस्ते! आज हल किए सवाल: ','Hello! Questions solved today: ')}${today}</div></div>
+  <div class="sec">${t('अपनी कक्षा चुनो','Choose your class')}</div>
+  <div class="grid">${CLASSES.map((c,i)=>`<button class="cls" style="background:${COLORS[i]}" data-class="${c}"><b>${c}</b><small>${/^\d+$/.test(c)?t('कक्षा','Class'):t('प्री-स्कूल','Pre-school')}</small></button>`).join('')}</div>
+  <div class="sec">${t('और काम की चीज़ें','Handy tools')}</div>
+  <div class="sgrid"><button class="sub" style="background:#19b6a4" data-go="tables">${t('पहाड़े','Tables')}<small>1 – 30</small></button><button class="sub" style="background:#ff9f1c" data-go="formulas">${t('सूत्र','Formulas')}<small>${t('एक जगह सारे','all in one place')}</small></button>
+  <button class="sub" style="background:#3a86ff" data-go="hist">${t('हल किए सवाल','Solved')}<small>${S.hist.length} ${t('सेव','saved')}</small></button><button class="sub" style="background:#ef476f" data-go="hist" data-f="stuck">${t('अटके सवाल','Stuck ones')}<small>${S.hist.filter(h=>h.stuck).length}</small></button></div>`;
+}
+function rClass(){
+  const c=S.cls,m=MATHS[c],idx=CLASSES.indexOf(c),col=COLORS[idx>=0?idx:0],nm=L(clsName(c));
+  const note=L(m.n.split('|')),own=(S.custom[c]||[]);
+  const chap=(it,i,isOwn)=>`<div class="chap"><div class="num" style="background:${col}">${i+1}</div><div class="t"><b>${esc(S.lang==='en'?it[1]:it[0])}</b><small>${esc(S.lang==='en'?it[0]:it[1])}</small>
+   ${(()=>{const tp=it[2]&&it[2].includes('|')?it[2]:'';return tp?`<details><summary>${t('इसमें क्या है','Topics')}</summary>${esc(L(tp.split('|')))}</details>`:''})()}
+   ${(()=>{const ty=it[2]&&!it[2].includes('|')?it[2]:'';return ty?`<button class="mini" data-ex="${esc(ty)}">${t('उदाहरण हल करो','Solve an example')}</button>`:''})()}${isOwn?`<button class="mini" data-delc="${i}">${t('हटाओ','Remove')}</button>`:''}</div></div>`;
+  $('#page').innerHTML=topBar(nm+' · '+t('गणित','Maths'),'home')+`<div class="sec">${t('विषय','Subjects')}</div>
+  <div class="sgrid">${SUBJECTS.map(s=>`<button class="sub ${s[3]?'':'off'}" style="background:${s[2]}" data-subj="${s[3]?1:0}">${t(s[0],s[1])}<small>${s[3]?t('खुला है','Open'):t('जल्द आएगा','Coming soon')}</small></button>`).join('')}</div>
+  <div class="sec">${t('गणित के अध्याय','Maths chapters')}</div><div class="note">${esc(note)}</div>
+  ${m.i.map((it,i)=>chap(it,i,false)).join('')}${own.map((it,i)=>chap([it,'',''],m.i.length+i,true)).join('')}
+  <div class="card"><div class="lbl">${t('अपनी किताब का अध्याय जोड़ो','Add a chapter from your book')}</div><input class="in" id="newc" placeholder="${t('अध्याय का नाम','Chapter name')}"><div class="btns"><button class="btn" id="addc">${t('जोड़ो','Add')}</button></div></div>
+  <div class="btns"><button class="btn" data-go="solve">${t('सवाल हल करो','Solve a question')}</button></div>`;
+}
+const KEYS=['×','÷','+','−','(',')',':','=','x','/','%','√','^'];
+function rSolve(){
+  $('#page').innerHTML=topBar(t(...TITLES.solve),'')+`<div class="lbl">${t('सवाल यहाँ लिखो या चिपकाओ','Type or paste your question here')}</div>
+  <textarea class="q" id="q" placeholder="${t('जैसे: 5×6÷5     3 : 5 = x : 20     200 का 15%     2x + 3 = 11','e.g. 5×6÷5     3 : 5 = x : 20     15% of 200     2x + 3 = 11')}">${esc(S.q)}</textarea>
+  <div class="keys">${KEYS.map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div>
+  <div class="btns"><button class="btn" id="go">${t('हल करो','Solve')}</button><button class="btn l" id="clr">${t('साफ़ करो','Clear')}</button></div><div id="res"></div>`;
+  if(S.q)runSolve();
+}
+function runSolve(){
+  const q=$('#q').value;S.q=q;const res=$('#res');if(!q.trim()){res.innerHTML='';return}
+  let sol=null;try{sol=solve(q)}catch(e){sol=null}
+  S.cur=sol?{sol,q}:null;
+  if(!sol){res.innerHTML=`<div class="card"><div class="box warn">${t('यह सवाल ऐप के अपने हल में नहीं आता (शायद कठिन है, शब्दों में है, या आकृति का है)। नीचे बटन से सवाल कॉपी करो और Claude में चिपकाकर हल करवाओ।','This question is not solved by the app itself (it may be hard, in words, or about a figure). Copy it with the button below and paste it into Claude to solve.')}</div>
+    <div class="btns"><button class="btn" id="cc">${t('Claude के लिए कॉपी','Copy for Claude')}</button><button class="btn l" id="stk">${t('अटके में डालो','Mark as stuck')}</button></div></div>`;return}
+  const lvl=small()?'s':'b',ex=L((sol.cross&&sol.type==='expr'?EX.cancel:EX[sol.type])[lvl]),tell=L((TELL[sol.type]||TELL.expr)[lvl]);
+  const rec=S.hist.find(h=>h.q===q.trim());
+  res.innerHTML=`<div class="card"><div class="box ok">${esc(introText(sol))}</div>
+    <div class="lbl">${t('पहले याद कर लो: ','Remember first: ')}${esc(sol.title)}</div><div class="box pl">${esc(sol.rule)}</div>
+    <div class="lbl">${t('कदम-दर-कदम','Step by step')}</div><ol class="steps">${sol.steps.map(x=>`<li>${esc(x).replace(/\n/g,'<br>')}</li>`).join('')}</ol>
+    <div class="ans">${esc(sol.answer)}</div>${sol.check?`<div class="box ok">${esc(sol.check)}</div>`:''}
+    ${sol.cross?`<div class="lbl">${t('दूसरा तरीका: क्रॉसिंग (काटना)','Another way: crossing (cancelling)')}</div><div class="box pl">${sol.cross.map(x=>esc(x).replace(/\n/g,'<br>')).join('<br>')}</div>`:''}
+    <div class="lbl">${t('उदाहरण','Example')}</div><div class="ex">${esc(ex)}</div>
+    <div class="lbl">${t('बच्चे को ऐसे बोलो','Tell the child like this')}</div><div class="box warn">${esc(tell)}</div>
+    <div class="lbl">${t('इस पर ध्यान रखना','Watch out')}</div><div class="box pl">${esc(mistakeOf(sol))}</div><div class="box ok">${esc(closing())}</div>
+    <div class="btns"><button class="btn" id="cpy">${t('कॉपी','Copy')}</button><button class="btn l" id="cc">${t('Claude के लिए कॉपी','Copy for Claude')}</button><button class="btn l" id="tonote">${t('नोट बुक में','To notebook')}</button>
+    <button class="btn l ${rec&&rec.stuck?'on':''}" id="stk">${t('अटके में डालो','Mark stuck')}</button><button class="btn l ${rec&&rec.later?'on':''}" id="lat">${t('बाद में देखो','Look later')}</button><button class="btn l" id="prc">${t('5 नए सवाल','5 new questions')}</button></div><div id="prx"></div></div>`;
+  if(!rec){S.hist.unshift({id:uid(),q:q.trim(),type:sol.type,text:plainText(sol),answer:sol.answer,ts:Date.now(),stuck:false,later:false});S.hist=S.hist.slice(0,300);save()}
+}
+const curRec=()=>{const q=(S.q||'').trim();return S.hist.find(h=>h.q===q)};
+function rCalc(){
+  $('#page').innerHTML=topBar(t(...TITLES.calc),'')+`<div class="disp"><small id="c1">${esc(S.calc||' ')}</small><b id="c2">${esc(S.lastCalc||'0')}</b></div>
+  <div class="pad">${['C','( )','%','÷','√','x²','π','×','7','8','9','−','4','5','6','+','1','2','3','⌫','0','.','='].map(k=>`<button class="${'C⌫'.includes(k)?'c':(['( )','%','÷','√','x²','π','×','−','+'].includes(k)?'o':(k==='='?'e':''))}" data-p="${k}" ${k==='='?'style="grid-column:span 2"':''}>${k}</button>`).join('')}</div>
+  <div class="btns"><button class="btn l" id="ccopy">${t('उत्तर कॉपी','Copy answer')}</button><button class="btn" id="cnote">${t('नोट बुक में भेजो','Send to notebook')}</button><button class="btn l" id="cstep">${t('कदम देखो','See steps')}</button></div>`;
+}
+function calcKey(k){
+  if(k==='C'){S.calc='';S.lastCalc='';S.lastFull=''}
+  else if(k==='⌫')S.calc=S.calc.slice(0,-1);
+  else if(k==='( )'){const o=(S.calc.match(/\(/g)||[]).length,c=(S.calc.match(/\)/g)||[]).length;S.calc+=(o>c&&/[0-9)π%]/.test(S.calc.slice(-1)))?')':'('}
+  else if(k==='x²')S.calc+='^2';
+  else if(k==='π')S.calc+='3.1416';
+  else if(k==='='){try{const tk=tokenize(S.calc.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-'));const r=evalSteps(tk).value;S.lastCalc=dec(r);S.lastFull=S.calc+' = '+dec(r)}catch(e){S.lastCalc=t('ग़लत लिखा','Wrong input')}}
+  else S.calc+=k;
+  $('#c1').textContent=S.calc||' ';$('#c2').textContent=S.lastCalc||'0';
+}
+const fdate=ts=>{try{return new Date(ts).toLocaleDateString(S.lang==='en'?'en-IN':'hi-IN',{day:'numeric',month:'short'})}catch(e){return ''}};
+function rNotes(){
+  const n=S.notes.find(x=>x.id===S.noteId);
+  const list=S.notes.length?S.notes.map(x=>`<button class="toc" data-note="${x.id}"><b>${esc(x.title||t('बिना नाम','Untitled'))}</b> <small style="color:var(--muted)">${fdate(x.ts)}</small></button>`).join(''):`<div class="empty">${t('अभी कोई नोट नहीं। नीचे "नया नोट" दबाओ।','No notes yet. Tap "New note" below.')}</div>`;
+  $('#page').innerHTML=topBar(t(...TITLES.notes),'')+`<div class="lbl">${t('आपके नोट (सिर्फ़ आपके फ़ोन में)','Your notes (only on your phone)')}</div>${list}<div class="btns"><button class="btn" id="nnew">${t('नया नोट','New note')}</button></div>
+  ${S.noteId!==null?`<div class="card"><input class="in" id="nt" placeholder="${t('नोट का नाम','Note title')}" value="${esc(n?n.title:'')}"><textarea class="q" id="nx" placeholder="${t('यहाँ लिखो या कहीं से कॉपी करके चिपकाओ','Write here or paste from anywhere')}" style="margin-top:8px;min-height:180px">${esc(n?n.text:'')}</textarea>
+  <div class="btns"><button class="btn" id="nsv">${t('सेव','Save')}</button><button class="btn l" id="ncp">${t('कॉपी','Copy')}</button><button class="btn l" id="ndl">${t('मिटाओ','Delete')}</button></div></div>`:''}`;
+}
+function hiText(text,q){
+  if(!q)return esc(text);const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');let out='',last=0,m;
+  while((m=re.exec(text))){out+=esc(text.slice(last,m.index))+'<mark>'+esc(m[0])+'</mark>';last=m.index+m[0].length;if(m[0].length===0)re.lastIndex++}
+  return out+esc(text.slice(last))}
+function snip(text,q){if(!q)return text.slice(0,140);const i=text.toLowerCase().indexOf(q.toLowerCase());if(i<0)return text.slice(0,140);return (i>40?'…':'')+text.slice(Math.max(0,i-40),i+110)}
+function rSearch(){
+  $('#page').innerHTML=topBar(t(...TITLES.search),'')+`<input class="in" id="sq" placeholder="${t('जैसे: क्रॉसिंग, प्रतिशत, 15%','e.g. crossing, percent, 15%')}" value="${esc(S.sq)}">
+  <div class="chips" style="margin-top:8px">${[['all','सब','All'],['hist','हल किए','Solved'],['note','नोट','Notes'],['stuck','अटके','Stuck'],['later','बाद में देखो','Later']].map(f=>`<button class="chip ${S.filter===f[0]?'on':''}" data-sf="${f[0]}">${t(f[1],f[2])}</button>`).join('')}</div><div id="sr"></div>`;
+  doSearch();
+}
+function doSearch(){
+  const q=S.sq.trim(),f=S.filter,out=[],has=x=>!q||x.toLowerCase().includes(q.toLowerCase());
+  S.hist.forEach(h=>{if(f==='note')return;if(f==='stuck'&&!h.stuck)return;if(f==='later'&&!h.later)return;if(has(h.q+' '+h.text))out.push({k:h.stuck?t('अटके सवाल','Stuck'):t('हल किया','Solved'),t:h.q,b:snip(h.text,q),id:h.id,c:'hist',ts:h.ts})});
+  if(f==='all'||f==='note')S.notes.forEach(n=>{if(has((n.title||'')+' '+n.text))out.push({k:t('मेरे नोट','My notes'),t:n.title||t('बिना नाम','Untitled'),b:snip(n.text,q),id:n.id,c:'note',ts:n.ts})});
+  out.sort((a,b)=>b.ts-a.ts);
+  $('#sr').innerHTML=out.length?out.map(o=>`<button class="toc" data-r="${o.c}:${o.id}"><span class="tag">${o.k}</span> <b>${hiText(o.t,q)}</b><br><span style="font-size:15px;color:var(--muted)">${hiText(o.b,q)}</span></button>`).join(''):`<div class="empty">${q?t('कुछ नहीं मिला। दूसरा शब्द आज़माओ।','Nothing found. Try another word.'):t('अभी कुछ सेव नहीं है।','Nothing saved yet.')}</div>`;
+}
+function rHist(f){
+  if(typeof f==='string')S.hf=f;
+  const flt=S.hf||'all',items=S.hist.filter(h=>flt==='all'||(flt==='stuck'&&h.stuck)||(flt==='later'&&h.later));
+  const sb='padding:6px 12px;font-size:14px';
+  $('#page').innerHTML=topBar(t(...TITLES.hist),'home')+`<div class="chips">${[['all','सब','All'],['stuck','अटके','Stuck'],['later','बाद में देखो','Later']].map(x=>`<button class="chip ${flt===x[0]?'on':''}" data-hf="${x[0]}">${t(x[1],x[2])}</button>`).join('')}</div>
+  <div class="btns"><button class="btn l" id="hall">${t('सब चुनो','Select all')}</button><button class="btn l" id="hnone">${t('टिक हटाओ','Clear ticks')}</button><button class="btn" id="hcp">${t('चुने हुए कॉपी करो','Copy selected')}</button></div>
+  ${items.length?items.map(h=>`<div class="card"><div class="hrow"><input type="checkbox" data-hid="${h.id}"><div class="t"><b>${esc(h.q)}</b><br><span class="ex">${t('उत्तर: ','Answer: ')}${esc(h.answer)}</span>
+  <div class="btns" style="margin:6px 0 0"><button class="btn l" data-open="${h.id}" style="${sb}">${t('खोलो','Open')}</button><button class="btn l ${h.stuck?'on':''}" data-st="${h.id}" style="${sb}">${t('अटका','Stuck')}</button><button class="btn l ${h.later?'on':''}" data-lt="${h.id}" style="${sb}">${t('बाद में','Later')}</button><button class="btn l" data-del="${h.id}" style="${sb}">${t('मिटाओ','Delete')}</button></div></div></div></div>`).join(''):`<div class="empty">${t('यहाँ अभी कुछ नहीं है। "हल करो" में सवाल हल करोगे तो यहाँ जुड़ता जाएगा।','Nothing here yet. Questions you solve will show up here.')}</div>`}`;
+}
+function rTables(){
+  const n=S.tbl;let rows='';for(let i=1;i<=10;i++)rows+=`<tr><td>${n} × ${i}</td><td>=</td><td><b>${n*i}</b></td></tr>`;
+  $('#page').innerHTML=topBar(t(...TITLES.tables),'home')+`<div class="lbl">${t('कौन सा पहाड़ा? (1 से 30)','Which table? (1 to 30)')}</div><input class="in" id="tn" type="number" min="1" max="30" value="${n}" inputmode="numeric">
+  <div class="chips" style="margin-top:8px">${Array.from({length:19},(_,i)=>i+2).map(i=>`<button class="chip ${i===n?'on':''}" data-tb="${i}">${i}</button>`).join('')}</div>
+  <table class="pt" id="ptb">${rows}</table><div class="btns"><button class="btn" id="tcp">${t('पहाड़ा कॉपी करो','Copy table')}</button></div>`;
+}
+function rFormulas(){
+  const G=[[['क्षेत्रफल और परिमाप','Area and perimeter'],[['आयत का क्षेत्रफल = लंबाई × चौड़ाई','Area of rectangle = length × breadth'],['आयत का परिमाप = 2 × (लंबाई + चौड़ाई)','Perimeter of rectangle = 2 × (length + breadth)'],['वर्ग का क्षेत्रफल = भुजा × भुजा','Area of square = side × side'],['वर्ग का परिमाप = 4 × भुजा','Perimeter of square = 4 × side'],['त्रिभुज का क्षेत्रफल = ½ × आधार × ऊँचाई','Area of triangle = ½ × base × height'],['वृत्त का क्षेत्रफल = π × r × r','Area of circle = π × r × r'],['वृत्त की परिधि = 2 × π × r','Circumference = 2 × π × r']]],
+  [['प्रतिशत और ब्याज','Percentage and interest'],[['x% का मतलब x ÷ 100','x% means x ÷ 100'],['y का x% = y × x ÷ 100','x% of y = y × x ÷ 100'],['लाभ = बिक्री मूल्य − क्रय मूल्य','Profit = selling price − cost price'],['लाभ % = लाभ ÷ क्रय मूल्य × 100','Profit % = profit ÷ cost price × 100'],['साधारण ब्याज = मूलधन × दर × समय ÷ 100','Simple interest = principal × rate × time ÷ 100']]],
+  [['गति, समय, दूरी','Speed, time, distance'],[['दूरी = चाल × समय','Distance = speed × time'],['चाल = दूरी ÷ समय','Speed = distance ÷ time'],['समय = दूरी ÷ चाल','Time = distance ÷ speed']]],
+  [['बीजगणित','Algebra'],[['(a + b)² = a² + 2ab + b²','(a + b)² = a² + 2ab + b²'],['(a − b)² = a² − 2ab + b²','(a − b)² = a² − 2ab + b²'],['a² − b² = (a + b)(a − b)','a² − b² = (a + b)(a − b)']]],
+  [['त्रिभुज और कोण','Triangles and angles'],[['त्रिभुज के तीनों कोणों का जोड़ = 180°','Sum of angles of a triangle = 180°'],['पाइथागोरस: कर्ण² = लंब² + आधार²','Pythagoras: hypotenuse² = perpendicular² + base²'],['सरल रेखा पर कोणों का जोड़ = 180°','Angles on a straight line add up to 180°']]]];
+  $('#page').innerHTML=topBar(t(...TITLES.formulas),'home')+G.map(g=>`<details open><summary>${L(g[0])}</summary>${g[1].map(x=>`<div class="box pl">${esc(L(x))}</div>`).join('')}</details>`).join('')+`<div class="btns"><button class="btn l" id="fcp">${t('सारे सूत्र कॉपी करो','Copy all formulas')}</button></div>`;
+  S.fall=G.map(g=>L(g[0])+'\n'+g[1].map(L).join('\n')).join('\n\n');
+}
+
+/* ---------- घटनाएँ ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(b.closest('nav.tabs')&&d.v){go(d.v);return}
+  if(d.lang){S.lang=d.lang;save();go(S.view);return}
+  if(d.class){S.cls=d.class;save();go('class');return}
+  if(d.go){go(d.go,d.f);return}
+  if(d.subj!==undefined){if(d.subj==='0')toast(t('ये विषय जल्दी जोड़ा जाएगा','This subject will be added soon'));return}
+  if(d.ex){S.q=d.ex;go('solve');return}
+  if(b.id==='addc'){const v=$('#newc').value.trim();if(!v)return;(S.custom[S.cls]=S.custom[S.cls]||[]).push(v);save();rClass();toast(t('अध्याय जुड़ गया','Chapter added'));return}
+  if(d.delc!==undefined){const base=MATHS[S.cls].i.length;S.custom[S.cls].splice(+d.delc-base,1);save();rClass();return}
+  if(d.k){const a=$('#q'),k=d.k,s=a.selectionStart,en=a.selectionEnd;a.value=a.value.slice(0,s)+k+a.value.slice(en);a.focus();a.selectionStart=a.selectionEnd=s+k.length;return}
+  if(b.id==='go'){runSolve();return}
+  if(b.id==='clr'){S.q='';rSolve();return}
+  if(b.id==='cpy'&&S.cur){copyText(plainText(S.cur.sol));return}
+  if(b.id==='cc'){copyText(claudeText(($('#q')||{}).value||S.q),t('Claude के लिए तैयार करके कॉपी किया','Copied, ready for Claude'));return}
+  if(b.id==='tonote'&&S.cur){S.notes.unshift({id:uid(),title:S.cur.q.slice(0,40),text:plainText(S.cur.sol),ts:Date.now()});save();toast(t('नोट बुक में रखा','Saved to notebook'));return}
+  if(b.id==='stk'||b.id==='lat'){
+    let r=curRec();if(!r){const q=($('#q').value||'').trim();if(!q)return;r={id:uid(),q,type:'?',text:claudeText(q),answer:t('(ऐप से हल नहीं हुआ)','(not solved by the app)'),ts:Date.now(),stuck:false,later:false};S.hist.unshift(r)}
+    if(b.id==='stk')r.stuck=!r.stuck;else r.later=!r.later;save();b.classList.toggle('on',b.id==='stk'?r.stuck:r.later);
+    toast(b.id==='stk'?(r.stuck?t('अटके सवालों में रखा','Added to stuck'):t('अटके से हटाया','Removed from stuck')):(r.later?t('बाद में देखने के लिए रखा','Saved for later'):t('हटा दिया','Removed')));return}
+  if(b.id==='prc'&&S.cur){const items=practice(S.cur.sol.type);S.pr=items;$('#prx').innerHTML=`<div class="lbl">${t('5 नए सवाल (जवाब छिपे हैं)','5 new questions (answers hidden)')}</div>`+items.map((x,i)=>`<div class="box pl"><b>${i+1}.</b> ${esc(x.q)}<details><summary>${t('जवाब देखो','Show answer')}</summary>${esc(x.a)}</details></div>`).join('')+`<button class="btn l" id="pcp">${t('ये सवाल कॉपी करो','Copy these questions')}</button>`;return}
+  if(b.id==='pcp'){copyText((S.pr||[]).map((x,i)=>(i+1)+'. '+x.q).join('\n'));return}
+  if(d.p){calcKey(d.p);return}
+  if(b.id==='ccopy'){copyText(S.lastFull||S.lastCalc||'');return}
+  if(b.id==='cnote'){if(!S.lastFull&&!S.calc)return;S.notes.unshift({id:uid(),title:t('हिसाब ','Calc ')+(S.calc||'').slice(0,20),text:S.lastFull||S.calc,ts:Date.now()});save();toast(t('नोट बुक में भेजा','Sent to notebook'));return}
+  if(b.id==='cstep'){if(S.calc){S.q=S.calc;go('solve')}return}
+  if(d.note){S.noteId=d.note;rNotes();return}
+  if(b.id==='nnew'){S.noteId='new';rNotes();return}
+  if(b.id==='nsv'){const title=$('#nt').value.trim(),text=$('#nx').value;let n=S.notes.find(x=>x.id===S.noteId);if(n){n.title=title;n.text=text;n.ts=Date.now()}else{n={id:uid(),title,text,ts:Date.now()};S.notes.unshift(n);S.noteId=n.id}save();toast(t('सेव हो गया','Saved'));rNotes();return}
+  if(b.id==='ncp'){copyText($('#nx').value);return}
+  if(b.id==='ndl'){if(d.sure){S.notes=S.notes.filter(x=>x.id!==S.noteId);S.noteId=null;save();rNotes();toast(t('मिटा दिया','Deleted'))}else{d.sure='1';b.textContent=t('पक्का मिटाओ?','Really delete?')}return}
+  if(d.sf){S.filter=d.sf;rSearch();return}
+  if(d.r){const [c,id]=d.r.split(':');if(c==='note'){S.noteId=id;go('notes')}else{const h=S.hist.find(x=>x.id===id);if(h){S.q=h.q;go('solve')}}return}
+  if(d.hf){rHist(d.hf);return}
+  if(b.id==='hall'){document.querySelectorAll('[data-hid]').forEach(c=>c.checked=true);return}
+  if(b.id==='hnone'){document.querySelectorAll('[data-hid]').forEach(c=>c.checked=false);return}
+  if(b.id==='hcp'){const ids=[...document.querySelectorAll('[data-hid]:checked')].map(c=>c.dataset.hid);if(!ids.length){toast(t('पहले टिक लगाओ','Tick some first'));return}copyText(S.hist.filter(h=>ids.includes(h.id)).map(h=>h.text).join('\n\n------\n\n'),ids.length+t(' सवाल कॉपी हुए',' copied'));return}
+  if(d.open){const h=S.hist.find(x=>x.id===d.open);if(h){S.q=h.q;go('solve')}return}
+  if(d.st){const h=S.hist.find(x=>x.id===d.st);if(h){h.stuck=!h.stuck;save();b.classList.toggle('on',h.stuck)}return}
+  if(d.lt){const h=S.hist.find(x=>x.id===d.lt);if(h){h.later=!h.later;save();b.classList.toggle('on',h.later)}return}
+  if(d.del){if(d.sure){S.hist=S.hist.filter(x=>x.id!==d.del);save();rHist(S.hf||'all')}else{d.sure='1';b.textContent=t('पक्का?','Sure?')}return}
+  if(d.tb){S.tbl=+d.tb;rTables();return}
+  if(b.id==='tcp'){let s='';for(let i=1;i<=10;i++)s+=`${S.tbl} × ${i} = ${S.tbl*i}\n`;copyText(s);return}
+  if(b.id==='fcp'){copyText(S.fall);return}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='sq'){S.sq=e.target.value;doSearch()}
+  if(e.target.id==='tn'){const v=Math.max(1,Math.min(30,+e.target.value||1));S.tbl=v;let r='';for(let i=1;i<=10;i++)r+=`<tr><td>${v} × ${i}</td><td>=</td><td><b>${v*i}</b></td></tr>`;$('#ptb').innerHTML=r}
+});
+try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+go('home');
+</script>
+
+</body>
+</html>
